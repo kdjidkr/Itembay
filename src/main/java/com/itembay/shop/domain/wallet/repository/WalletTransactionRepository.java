@@ -15,12 +15,27 @@ public interface WalletTransactionRepository extends JpaRepository<WalletTransac
             SELECT wt
             FROM WalletTransaction wt
             WHERE wt.wallet.id = :walletId
-              AND (:type IS NULL OR wt.type = :type)
-              AND (:startDate IS NULL OR CAST(wt.createdAt AS LocalDate) >= :startDate)
-              AND (:endDate IS NULL OR CAST(wt.createdAt AS LocalDate) <= :endDate)
+              AND CAST(wt.createdAt AS LocalDate) >= :startDate
+              AND CAST(wt.createdAt AS LocalDate) <= :endDate
             ORDER BY wt.id DESC
             """)
     Page<WalletTransaction> searchByWallet(
+            @Param("walletId") Long walletId,
+            @Param("startDate") LocalDate startDate,
+            @Param("endDate") LocalDate endDate,
+            Pageable pageable
+    );
+
+    @Query("""
+            SELECT wt
+            FROM WalletTransaction wt
+            WHERE wt.wallet.id = :walletId
+              AND wt.type = :type
+              AND CAST(wt.createdAt AS LocalDate) >= :startDate
+              AND CAST(wt.createdAt AS LocalDate) <= :endDate
+            ORDER BY wt.id DESC
+            """)
+    Page<WalletTransaction> searchByWalletAndType(
             @Param("walletId") Long walletId,
             @Param("type") TransactionType type,
             @Param("startDate") LocalDate startDate,

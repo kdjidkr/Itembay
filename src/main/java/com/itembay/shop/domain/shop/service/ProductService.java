@@ -26,8 +26,8 @@ public class ProductService {
             int page,
             int size
     ) {
-        String normalizedCategory = (category != null && !category.isBlank()) ? category.trim() : null;
-        String normalizedKeyword = (keyword != null && !keyword.isBlank()) ? keyword.trim() : null;
+        String normalizedCategory = (category != null && !category.isBlank()) ? category.trim() : "";
+        String normalizedKeyword = (keyword != null && !keyword.isBlank()) ? keyword.trim() : "";
 
         Page<ProductResponse> result = productRepository
                 .searchProducts(ProductStatus.ON_SALE, normalizedCategory, normalizedKeyword, PageRequest.of(page, size))

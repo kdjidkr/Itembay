@@ -110,10 +110,14 @@ public class WalletService {
         Wallet wallet = walletRepository.findByMemberId(memberId)
                 .orElseThrow(() -> new BusinessException(ErrorCode.WALLET_NOT_FOUND));
 
-        Page<WalletTransactionResponse> result = walletTransactionRepository
-                .searchByWallet(wallet.getId(), type, startDate, endDate, PageRequest.of(page, size))
-                .map(WalletTransactionResponse::from);
+        LocalDate effectiveStart = startDate != null ? startDate : LocalDate.of(1970, 1, 1);
+        LocalDate effectiveEnd = endDate != null ? endDate : LocalDate.of(2099, 12, 31);
+        PageRequest pageable = PageRequest.of(page, size);
 
-        return PageResponse.from(result);
+        Page<WalletTransaction> txPage = (type == null)
+                ? walletTransactionRepository.searchByWallet(wallet.getId(), effectiveStart, effectiveEnd, pageable)
+                : walletTransactionRepository.searchByWalletAndType(wallet.getId(), type, effectiveStart, effectiveEnd, pageable);
+
+        return PageResponse.from(txPage.map(WalletTransactionResponse::from));
     }
 }

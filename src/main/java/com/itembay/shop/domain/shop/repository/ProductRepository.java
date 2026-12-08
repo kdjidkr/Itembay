@@ -14,9 +14,9 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
             SELECT p
             FROM Product p
             WHERE p.status = :status
-              AND (:category IS NULL OR p.category = :category)
+              AND (:category = '' OR p.category = :category)
               AND (
-                  :keyword IS NULL
+                  :keyword = ''
                   OR LOWER(p.name) LIKE LOWER(CONCAT('%', :keyword, '%'))
                   OR LOWER(p.description) LIKE LOWER(CONCAT('%', :keyword, '%'))
               )
