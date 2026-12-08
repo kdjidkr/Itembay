@@ -1,0 +1,44 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: itembay-postgres
+    restart: unless-stopped
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_DB: itembay
+      POSTGRES_USER: itembay
+      POSTGRES_PASSWORD: itembay
+      TZ: Asia/Seoul
+    command:
+      - "postgres"
+      - "-c"
+      - "timezone=Asia/Seoul"
+      - "-c"
+      - "max_connections=100"
+    volumes:
+      - itembay-pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U itembay -d itembay"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    container_name: itembay-redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - itembay-redisdata:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  itembay-pgdata:
+  itembay-redisdata:

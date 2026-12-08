@@ -1,0 +1,65 @@
+spring:
+  application:
+    name: itembay-server
+
+  config:
+    import: optional:file:.env[.properties]
+
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/itembay}
+    username: ${DB_USERNAME:itembay}
+    password: ${DB_PASSWORD:itembay}
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      pool-name: itembay-hikari-pool
+      maximum-pool-size: ${DB_POOL_MAX_SIZE:10}
+      minimum-idle: 5
+      connection-timeout: 3000
+
+  jpa:
+    open-in-view: true
+    hibernate:
+      ddl-auto: update
+    properties:
+      hibernate:
+        format_sql: false
+        show_sql: false
+
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:}
+      timeout: 2000ms
+
+jwt:
+  secret: ${JWT_SECRET:itembay-official-web-shop-legacy-v1-jwt-secret-key-2026-minimum-256bits}
+  access-token-validity-ms: ${JWT_ACCESS_EXPIRATION_MS:1800000}
+  refresh-token-validity-ms: ${JWT_REFRESH_EXPIRATION_MS:1209600000}
+
+itembay:
+  security:
+    privacy-encryption-key: ${PRIVACY_ENCRYPTION_KEY:itembay-local-dev-aes256-secret!}
+  seed:
+    enabled: ${SEED_ENABLED:false}
+    member-count: ${SEED_MEMBER_COUNT:1000}
+    product-count: ${SEED_PRODUCT_COUNT:500}
+    transaction-count: ${SEED_TRANSACTION_COUNT:20000}
+  external:
+    mock:
+      pg:
+        min-delay-ms: ${MOCK_PG_MIN_DELAY_MS:100}
+        max-delay-ms: ${MOCK_PG_MAX_DELAY_MS:300}
+        failure-rate: ${MOCK_PG_FAILURE_RATE:0.0}
+        duplicate-webhook: ${MOCK_PG_DUPLICATE_WEBHOOK:false}
+      game-mail:
+        min-delay-ms: ${MOCK_MAIL_MIN_DELAY_MS:50}
+        max-delay-ms: ${MOCK_MAIL_MAX_DELAY_MS:200}
+        failure-rate: ${MOCK_MAIL_FAILURE_RATE:0.0}
+
+logging:
+  pattern:
+    console: "%d{HH:mm:ss.SSS} [%thread] [traceId=%X{traceId:-SYSTEM}] %-5level %logger{36} - %msg%n"
+  level:
+    com.itembay.shop: INFO
+    org.hibernate.SQL: DEBUG

@@ -1,0 +1,21 @@
+HELP.md
+.gradle/
+build/
+!gradle/wrapper/gradle-wrapper.jar
+
+### IntelliJ IDEA ###
+.idea/
+*.iws
+*.iml
+*.ipr
+out/
+
+### macOS ###
+.DS_Store
+
+### Local Ops & Env ###
+.env
+.env.*
+!.env.example
+.ops/
+.agents/
