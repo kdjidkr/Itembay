@@ -17,6 +17,8 @@ import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
+
 import lombok.AccessLevel;
 import lombok.Builder;
 import lombok.Getter;
@@ -102,5 +104,9 @@ public class Order extends BaseTimeEntity {
     public void markDelivered(String mailReceiptId) {
         this.mailReceiptId = mailReceiptId;
         this.deliveryStatus = DeliveryStatus.SENT;
+    }
+
+    public boolean isOwnedBy(Long memberId) {
+        return Objects.equals(this.member.getId(), memberId);
     }
 }

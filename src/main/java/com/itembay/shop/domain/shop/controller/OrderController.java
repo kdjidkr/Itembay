@@ -48,8 +48,9 @@ public class OrderController {
 
     @GetMapping("/{orderId}")
     public ResponseEntity<ApiResponse<OrderDetailResponse>> getOrderDetail(
+            @AuthenticationPrincipal AuthMemberPrincipal principal,
             @PathVariable Long orderId
     ) {
-        return ResponseEntity.ok(ApiResponse.ok(orderService.getOrderDetail(orderId)));
+        return ResponseEntity.ok(ApiResponse.ok(orderService.getOrderDetail(principal.isAdmin(), principal.memberId(), orderId)));
     }
 }
