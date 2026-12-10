@@ -1,5 +1,6 @@
 package com.itembay.shop.domain.member.service;
 
+import com.itembay.shop.domain.member.dto.MemberResponse;
 import com.itembay.shop.domain.member.dto.UpdateMemberProfileRequest;
 import com.itembay.shop.domain.member.entity.Member;
 import com.itembay.shop.domain.member.repository.MemberRepository;
@@ -18,17 +19,17 @@ public class MemberService {
     private final RefreshTokenRepository refreshTokenRepository;
 
     @Transactional(readOnly = true)
-    public Member getMyInfo(Long memberId) {
+    public MemberResponse getMyInfo(Long memberId) {
         Member member = memberRepository.findById(memberId)
                 .orElseThrow(() -> new BusinessException(ErrorCode.MEMBER_NOT_FOUND));
         if (member.isWithdrawn()) {
             throw new BusinessException(ErrorCode.WITHDRAWN_MEMBER);
         }
-        return member;
+        return MemberResponse.from(member);
     }
 
     @Transactional
-    public Member updateMyProfile(Long memberId, UpdateMemberProfileRequest request) {
+    public MemberResponse updateMyProfile(Long memberId, UpdateMemberProfileRequest request) {
         Member member = memberRepository.findById(memberId)
                 .orElseThrow(() -> new BusinessException(ErrorCode.MEMBER_NOT_FOUND));
         if (member.isWithdrawn()) {
@@ -41,7 +42,7 @@ public class MemberService {
                 request.refundBankName(),
                 request.refundAccountNumber()
         );
-        return member;
+        return MemberResponse.from(member);
     }
 
     @Transactional
