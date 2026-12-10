@@ -1,5 +1,6 @@
 package com.itembay.shop.domain.member.controller;
 
+import com.itembay.shop.domain.member.dto.MemberResponse;
 import com.itembay.shop.domain.member.dto.UpdateMemberProfileRequest;
 import com.itembay.shop.domain.member.entity.Member;
 import com.itembay.shop.domain.member.service.MemberService;
@@ -24,14 +25,14 @@ public class MemberController {
     private final MemberService memberService;
 
     @GetMapping("/me")
-    public ResponseEntity<ApiResponse<Member>> getMyInfo(
+    public ResponseEntity<ApiResponse<MemberResponse>> getMyInfo(
             @AuthenticationPrincipal AuthMemberPrincipal principal
     ) {
         return ResponseEntity.ok(ApiResponse.ok(memberService.getMyInfo(principal.memberId())));
     }
 
     @PatchMapping("/me")
-    public ResponseEntity<ApiResponse<Member>> updateMyInfo(
+    public ResponseEntity<ApiResponse<MemberResponse>> updateMyInfo(
             @AuthenticationPrincipal AuthMemberPrincipal principal,
             @Valid @RequestBody UpdateMemberProfileRequest request
     ) {
