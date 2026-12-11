@@ -16,6 +16,7 @@ import com.itembay.shop.global.error.BusinessException;
 import com.itembay.shop.global.error.ErrorCode;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.Objects;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -49,10 +50,18 @@ public class WalletService {
             throw new BusinessException(ErrorCode.INVALID_TRANSFER_REQUEST);
         }
 
+        if (Objects.equals(senderMemberId, request.receiverMemberId())) {
+            throw new BusinessException(ErrorCode.INVALID_TRANSFER_REQUEST, "본인에게는 캐시를 선물할 수 없습니다.");
+        }
+
         Member sender = memberRepository.findById(senderMemberId)
                 .orElseThrow(() -> new BusinessException(ErrorCode.MEMBER_NOT_FOUND));
         Member receiver = memberRepository.findById(request.receiverMemberId())
                 .orElseThrow(() -> new BusinessException(ErrorCode.MEMBER_NOT_FOUND));
+
+        if (receiver.isWithdrawn()) {
+            throw new BusinessException(ErrorCode.WITHDRAWN_MEMBER, "탈퇴한 회원에게는 캐시를 선물할 수 없습니다.");
+        }
 
         long amount = request.amount();
         String transferRef = "TRF_" + UUID.randomUUID().toString().replace("-", "").substring(0, 12).toUpperCase();
