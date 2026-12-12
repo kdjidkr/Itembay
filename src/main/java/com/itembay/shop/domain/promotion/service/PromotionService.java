@@ -19,6 +19,8 @@ import com.itembay.shop.external.mock.FakeGameMailClient.GameMailResponse;
 import com.itembay.shop.external.mock.FakeGameMailClient.MailItemPayload;
 import com.itembay.shop.global.error.BusinessException;
 import com.itembay.shop.global.error.ErrorCode;
+
+import java.time.Clock;
 import java.time.Duration;
 import java.time.LocalDate;
 import java.time.ZoneOffset;
@@ -40,6 +42,7 @@ public class PromotionService {
     private final MemberRepository memberRepository;
     private final StringRedisTemplate stringRedisTemplate;
     private final FakeGameMailClient fakeGameMailClient;
+    private final Clock clock;
 
     @Transactional
     public CheckInResponse checkIn(Long memberId, Long promotionId, CheckInRequest request) {
@@ -49,7 +52,7 @@ public class PromotionService {
         PromotionEvent promotion = promotionEventRepository.findById(promotionId)
                 .orElseThrow(() -> new BusinessException(ErrorCode.PROMOTION_NOT_FOUND));
 
-        LocalDate today = LocalDate.now(ZoneOffset.UTC);
+        LocalDate today = LocalDate.now(clock);
         if (promotion.getStatus() != PromotionStatus.ACTIVE
                 || today.isBefore(promotion.getStartDate())
                 || today.isAfter(promotion.getEndDate())) {
@@ -76,7 +79,7 @@ public class PromotionService {
                 );
 
         int streakDay = yesterdayRecord
-                .map(prev -> prev.getStreakDay() + 1)
+                .map(prev -> prev.getStreakDay() >= 7 ? 1 : prev.getStreakDay() + 1)
                 .orElse(1);
 
         boolean seventhDayBonus = (streakDay == 7);
