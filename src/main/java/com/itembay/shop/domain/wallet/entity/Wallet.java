@@ -49,6 +49,10 @@ public class Wallet extends BaseTimeEntity {
     }
 
     public void deductBalance(long amount) {
+        if (amount < 0) {
+            throw new BusinessException(ErrorCode.INVALID_INPUT, "음수는 계좌에서 차감할 수 없습니다.");
+        }
+
         if (this.balance < amount) {
             throw new BusinessException(ErrorCode.INSUFFICIENT_BALANCE);
         }
