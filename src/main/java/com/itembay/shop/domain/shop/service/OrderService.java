@@ -28,6 +28,7 @@ import com.itembay.shop.global.error.ErrorCode;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.util.List;
+import java.util.Objects;
 import java.util.UUID;
 
 import com.itembay.shop.global.security.AuthMemberPrincipal;
@@ -36,6 +37,8 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+import static java.lang.Math.max;
 
 @Service
 @RequiredArgsConstructor
@@ -63,8 +66,6 @@ public class OrderService {
             throw new BusinessException(ErrorCode.PRODUCT_NOT_ON_SALE);
         }
 
-        product.decreaseStock(request.quantity());
-        product.increaseSalesCount(request.quantity());
 
         long originalAmount = product.getPrice() * request.quantity();
         long discountAmount = 0L;
@@ -78,11 +79,22 @@ public class OrderService {
                 throw new BusinessException(ErrorCode.INVALID_COUPON_USE);
             }
 
+            if (!Objects.equals(memberCoupon.getMember().getId(), memberId)) {
+                throw new BusinessException(ErrorCode.INVALID_COUPON_USE);
+            }
+
+            if (memberCoupon.getCouponEvent().getMinOrderAmount() > originalAmount) {
+                throw new BusinessException(ErrorCode.INVALID_COUPON_USE);
+            }
+
             discountAmount = memberCoupon.getCouponEvent().calculateDiscount(originalAmount);
             memberCoupon.markUsed(now);
         }
 
-        long finalAmount = originalAmount - discountAmount;
+        product.decreaseStock(request.quantity());
+        product.increaseSalesCount(request.quantity());
+
+        long finalAmount = max(originalAmount - discountAmount, 0);
 
         Wallet wallet = walletRepository.findByMemberId(memberId)
                 .orElseThrow(() -> new BusinessException(ErrorCode.WALLET_NOT_FOUND));
