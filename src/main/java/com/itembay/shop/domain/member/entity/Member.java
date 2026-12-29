@@ -1,14 +1,9 @@
 package com.itembay.shop.domain.member.entity;
 
 import com.itembay.shop.global.common.BaseTimeEntity;
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.EnumType;
-import jakarta.persistence.Enumerated;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
+import com.itembay.shop.global.security.Aes256CryptoConverter;
+import jakarta.persistence.*;
+
 import java.time.LocalDateTime;
 import lombok.AccessLevel;
 import lombok.Builder;
@@ -34,13 +29,15 @@ public class Member extends BaseTimeEntity {
     @Column(name = "game_nickname", nullable = false, length = 40)
     private String gameNickname;
 
-    @Column(name = "phone_number", nullable = false, length = 100)
+    @Convert(converter = Aes256CryptoConverter.class)
+    @Column(name = "phone_number", nullable = false, length = 255)
     private String phoneNumber;
 
     @Column(name = "refund_bank_name", length = 40)
     private String refundBankName;
 
-    @Column(name = "refund_account_number", length = 120)
+    @Convert(converter = Aes256CryptoConverter.class)
+    @Column(name = "refund_account_number", length = 255)
     private String refundAccountNumber;
 
     @Enumerated(EnumType.STRING)

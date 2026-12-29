@@ -20,6 +20,7 @@ import com.itembay.shop.global.security.JwtTokenProvider;
 import java.time.Duration;
 import java.time.LocalDateTime;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -32,6 +33,7 @@ public class AuthService {
     private final WalletRepository walletRepository;
     private final JwtTokenProvider jwtTokenProvider;
     private final JwtProperties jwtProperties;
+    private final PasswordEncoder passwordEncoder;
 
     @Transactional
     public SignupResponse signup(SignupRequest request) {
@@ -41,7 +43,7 @@ public class AuthService {
 
         Member member = Member.builder()
                 .email(request.email())
-                .passwordHash(PasswordDigestUtils.digest(request.password()))
+                .passwordHash(passwordEncoder.encode(request.password()))
                 .gameNickname(request.gameNickname())
                 .phoneNumber(request.phoneNumber())
                 .refundBankName(request.refundBankName())
@@ -69,8 +71,7 @@ public class AuthService {
             throw new BusinessException(ErrorCode.WITHDRAWN_MEMBER);
         }
 
-        String requestedDigest = PasswordDigestUtils.digest(request.password());
-        if (!member.getPasswordHash().equals(requestedDigest)) {
+        if (!passwordEncoder.matches(request.password(), member.getPasswordHash())) {
             throw new BusinessException(ErrorCode.INVALID_CREDENTIALS);
         }
 
