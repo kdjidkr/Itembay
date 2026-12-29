@@ -1,6 +1,5 @@
 package com.itembay.shop.global.seed;
 
-import com.itembay.shop.domain.member.service.PasswordDigestUtils;
 import java.sql.Date;
 import java.sql.Timestamp;
 import java.time.LocalDate;
@@ -8,9 +7,12 @@ import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.List;
+
+import com.itembay.shop.global.security.Aes256CryptoConverter;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -26,6 +28,9 @@ public class SeedDataService {
     };
 
     private final JdbcTemplate jdbcTemplate;
+    private final PasswordEncoder passwordEncoder;
+    private final Aes256CryptoConverter aes256CryptoConverter;
+
 
     @Transactional
     public void seedIfEmpty(int memberCount, int productCount, int transactionCount) {
@@ -45,7 +50,7 @@ public class SeedDataService {
 
         LocalDateTime now = LocalDateTime.now(KST);
         Timestamp nowTs = Timestamp.valueOf(now);
-        String defaultPasswordHash = PasswordDigestUtils.digest("password123!");
+        String defaultPasswordHash = passwordEncoder.encode("password123!");
 
         long maxMemberIdBefore = queryMaxId("members");
         long maxProductIdBefore = queryMaxId("products");
@@ -91,18 +96,20 @@ public class SeedDataService {
         String batchSuffix = maxMemberIdBefore > 0 ? "_" + maxMemberIdBefore : "";
         List<Object[]> memberArgs = new ArrayList<>(memberCount + 1);
         memberArgs.add(new Object[]{
-                "admin" + batchSuffix + "@itembay.com", passwordHash, "GM운영자", "010-0000-0000",
-                "카카오뱅크", "3333-00-0000001", "ADMIN", "ACTIVE", nowTs, nowTs
+                "admin" + batchSuffix + "@itembay.com", passwordHash, "GM운영자", aes256CryptoConverter.convertToDatabaseColumn("010-0000-0000"),
+                "카카오뱅크", aes256CryptoConverter.convertToDatabaseColumn("3333-00-0000001"), "ADMIN", "ACTIVE", nowTs, nowTs
         });
 
         for (int i = 1; i <= memberCount; i++) {
+            String phone = String.format("010-%04d-%04d", (i / 1000) + 1000, i % 10000);
+            String account = String.format("110-421-%06d", i);
             memberArgs.add(new Object[]{
                     "player" + i + batchSuffix + "@itembay.com",
                     passwordHash,
                     "용사_" + i,
-                    String.format("010-%04d-%04d", (i / 1000) + 1000, i % 10000),
+                    aes256CryptoConverter.convertToDatabaseColumn(phone),
                     "신한은행",
-                    String.format("110-421-%06d", i),
+                    aes256CryptoConverter.convertToDatabaseColumn(account),
                     "USER",
                     "ACTIVE",
                     nowTs,
