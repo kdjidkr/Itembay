@@ -31,6 +31,9 @@ public class WalletService {
     private final WalletRepository walletRepository;
     private final WalletTransactionRepository walletTransactionRepository;
     private final MemberRepository memberRepository;
+    private static final long MIN_TRANSFER_AMOUNT = 1_000L;
+    private static final long MAX_TRANSFER_AMOUNT = 500_000L;
+    private static final long TRANSFER_AMOUNT_UNIT = 100L;
 
     @Transactional(readOnly = true)
     public WalletBalanceResponse getMyWallet(Long memberId) {
@@ -46,8 +49,13 @@ public class WalletService {
 
     @Transactional
     public CashTransferResponse transferCash(Long senderMemberId, CashTransferRequest request) {
-        if (request.amount() == null || request.amount() <= 0) {
+        Long amount = request.amount();
+        if (amount == null || amount <= 0) {
             throw new BusinessException(ErrorCode.INVALID_TRANSFER_REQUEST);
+        }
+
+        if (amount < MIN_TRANSFER_AMOUNT || amount > MAX_TRANSFER_AMOUNT || amount % TRANSFER_AMOUNT_UNIT != 0) {
+            throw new BusinessException(ErrorCode.INVALID_TRANSFER_REQUEST, "정책에 어긋나는 캐시 값입니다.");
         }
 
         if (Objects.equals(senderMemberId, request.receiverMemberId())) {
@@ -63,7 +71,6 @@ public class WalletService {
             throw new BusinessException(ErrorCode.WITHDRAWN_MEMBER, "탈퇴한 회원에게는 캐시를 선물할 수 없습니다.");
         }
 
-        long amount = request.amount();
         String transferRef = "TRF_" + UUID.randomUUID().toString().replace("-", "").substring(0, 12).toUpperCase();
 
         Wallet senderWallet = walletRepository.findByMemberId(sender.getId())
