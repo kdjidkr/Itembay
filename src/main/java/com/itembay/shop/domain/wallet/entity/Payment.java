@@ -14,6 +14,8 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import java.time.LocalDateTime;
+import java.util.Objects;
+
 import lombok.AccessLevel;
 import lombok.Builder;
 import lombok.Getter;
@@ -73,5 +75,9 @@ public class Payment extends BaseTimeEntity {
 
     public void markFailed() {
         this.status = PaymentStatus.FAILED;
+    }
+
+    public boolean isOwnedBy(Long memberId) {
+        return Objects.equals(this.member.getId(), memberId);
     }
 }
