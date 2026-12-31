@@ -132,9 +132,13 @@ public class PaymentService {
     }
 
     @Transactional(readOnly = true)
-    public PaymentReceiptResponse getReceipt(Long paymentId) {
+    public PaymentReceiptResponse getReceipt(boolean isAdmin, Long memberId, Long paymentId) {
         Payment payment = paymentRepository.findById(paymentId)
                 .orElseThrow(() -> new BusinessException(ErrorCode.PAYMENT_NOT_FOUND));
+
+        if (!isAdmin && !payment.isOwnedBy(memberId)) {
+            throw new BusinessException(ErrorCode.ACCESS_DENIED);
+        }
 
         Member payer = payment.getMember();
         return new PaymentReceiptResponse(

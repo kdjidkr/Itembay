@@ -46,8 +46,9 @@ public class PaymentController {
 
     @GetMapping("/{paymentId}/receipt")
     public ResponseEntity<ApiResponse<PaymentReceiptResponse>> getReceipt(
+            @AuthenticationPrincipal AuthMemberPrincipal principal,
             @PathVariable Long paymentId
     ) {
-        return ResponseEntity.ok(ApiResponse.ok(paymentService.getReceipt(paymentId)));
+        return ResponseEntity.ok(ApiResponse.ok(paymentService.getReceipt(principal.isAdmin(), principal.memberId(), paymentId)));
     }
 }
